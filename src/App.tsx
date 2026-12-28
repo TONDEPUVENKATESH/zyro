@@ -4,7 +4,7 @@ import {
   Chrome, Clock, Copy, Eraser, Gauge, Home, Image as ImageIcon, Instagram, Languages, Link2, LogOut, Mail,
   MapPin, MessageCircle, Mic, MicOff, Monitor, Moon, Music, Navigation,
   NotebookPen, Play, Plus, RefreshCw, RotateCcw, Search, Send, Settings, Signal, Smartphone, Square,
-  Sun, Trash2, Volume2, Wifi, Youtube, Zap,
+  Sun, Trash2, Volume2, Wifi, Youtube, Zap, Eye, EyeOff,
 } from "lucide-react";
 import appIconUrl from "./assets/zyro-icon.webp";
 
@@ -484,6 +484,16 @@ export default function App() {
   const [user, setUser] = useState<{ name: string; email: string; guest: boolean } | null>(null);
   const [nameInput, setNameInput] = useState("");
   const [emailInput, setEmailInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [otpSent, setOtpSent] = useState(false);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authNote, setAuthNote] = useState<string | null>(null);
+  const identifier = nameInput.trim();
+  const isEmailId = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(identifier);
+  const mobileDigits = identifier.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+  const isMobileId = /^\d{10}$/.test(mobileDigits);
   const [welcomeError, setWelcomeError] = useState<string | null>(null);
   const showWelcome = splash === null && !entered;
 
@@ -712,26 +722,45 @@ export default function App() {
 
   /* ---------- welcome / demo login (no password, no real account) ---------- */
 
-  function continueWithDetails() {
-    const name = nameInput.trim();
-    const email = emailInput.trim();
-    if (name.length < 2) {
-      setWelcomeError("Please enter your name (at least 2 characters).");
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-      setWelcomeError("That email doesn't look right — check it and try again, e.g. you@example.com.");
-      return;
-    }
+  const API = "http://localhost:4000/api";
+  async function authFetch(path: string, body: unknown) {
+    const res = await fetch(API + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Something went wrong. Try again.");
+    return data;
+  }
+  function finishLogin(name: string, email: string, token?: string) {
+    if (token) localStorage.setItem("zyro_token", token);
     setWelcomeError(null);
-    setNameInput(name);
-    setEmailInput(email);
     setUser({ name, email, guest: false });
     setSignedIn(true);
     setEntered(true);
     openConnect();
-    setCaption({ text: `Welcome, ${name} — say it, Zyro does it.`, color: PEN.white, key: Date.now() });
-    addLog(`Welcome, ${name} (demo login)`);
+    setCaption({ text: `Welcome, ${name} \u2014 say it, Zyro does it.`, color: PEN.white, key: Date.now() });
+    addLog(`Signed in as ${name}`);
+  }
+  async function continueWithDetails() {
+    setWelcomeError(null); setAuthNote(null);
+    if (!isEmailId && !isMobileId) { setWelcomeError("Enter a valid email or a 10-digit mobile number."); return; }
+    setAuthBusy(true);
+    try {
+      if (isEmailId) {
+        if (passwordInput.length < 6) { setWelcomeError("Password must be at least 6 characters."); return; }
+        const data = await authFetch("/auth/email", { email: identifier.toLowerCase(), password: passwordInput });
+        finishLogin(data.user.name, data.user.email, data.token);
+      } else if (!otpSent) {
+        const data = await authFetch("/auth/otp/send", { mobile: mobileDigits });
+        setOtpSent(true);
+        setAuthNote(data.devOtp ? `OTP sent. Local test OTP: ${data.devOtp}` : "OTP sent to your mobile number.");
+      } else {
+        const code = otp.join("");
+        if (code.length !== 6) { setWelcomeError("Enter the 6-digit OTP."); return; }
+        const data = await authFetch("/auth/otp/verify", { mobile: mobileDigits, otp: code });
+        finishLogin(data.user.name, data.user.email || mobileDigits, data.token);
+      }
+    } catch (e) {
+      setWelcomeError(e instanceof Error ? e.message : "Login failed. Is the server running on port 4000?");
+    } finally { setAuthBusy(false); }
   }
 
   function continueAsGuest() {
@@ -1391,35 +1420,53 @@ export default function App() {
                 className="panel cut grad-edge splash-rise relative mt-7 w-full max-w-[430px] p-5 text-left sm:p-6"
                 style={{ animationDelay: ".24s" }}
               >
-                <label htmlFor="zyro-name" className="label-caps block" style={{ color: "var(--muted)" }}>
-                  Your name
+                <label htmlFor="zyro-id" className="label-caps block" style={{ color: "var(--muted)" }}>
+                  Email or mobile number
                 </label>
                 <input
-                  id="zyro-name"
+                  id="zyro-id"
                   value={nameInput}
-                  onChange={(e) => { setNameInput(e.target.value); if (welcomeError) setWelcomeError(null); }}
+                  onChange={(e) => { setNameInput(e.target.value); setOtpSent(false); setOtp(["","","","","",""]); if (welcomeError) setWelcomeError(null); }}
                   onKeyDown={(e) => { if (e.key === "Enter") continueWithDetails(); }}
-                  placeholder="e.g. Aarav"
-                  autoComplete="name"
-                  aria-invalid={!!welcomeError}
+                  placeholder="you@example.com or 9876543210"
+                  autoComplete="username"
+                  inputMode="email"
                   className="cut-sm mt-2 w-full px-4 py-3 text-base outline-none"
                   style={{ background: "var(--surface-2)", color: "var(--ink)", border: "1px solid var(--line-strong)" }}
                 />
-                <label htmlFor="zyro-email" className="label-caps mt-4 block" style={{ color: "var(--muted)" }}>
-                  Email
-                </label>
-                <input
-                  id="zyro-email"
-                  type="email"
-                  value={emailInput}
-                  onChange={(e) => { setEmailInput(e.target.value); if (welcomeError) setWelcomeError(null); }}
-                  onKeyDown={(e) => { if (e.key === "Enter") continueWithDetails(); }}
-                  placeholder="you@example.com"
-                  autoComplete="email"
-                  aria-invalid={!!welcomeError}
-                  className="cut-sm mt-2 w-full px-4 py-3 text-base outline-none"
-                  style={{ background: "var(--surface-2)", color: "var(--ink)", border: "1px solid var(--line-strong)" }}
-                />
+                {isEmailId && (
+                  <>
+                    <label htmlFor="zyro-password" className="label-caps mt-4 block" style={{ color: "var(--muted)" }}>Password</label>
+                    <div className="relative mt-2">
+                      <input id="zyro-password" type={showPassword ? "text" : "password"} value={passwordInput}
+                        onChange={(e) => setPasswordInput(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") continueWithDetails(); }}
+                        placeholder="Enter your password" autoComplete="current-password"
+                        className="cut-sm w-full px-4 py-3 pr-12 text-base outline-none"
+                        style={{ background: "var(--surface-2)", color: "var(--ink)", border: "1px solid var(--line-strong)" }} />
+                      <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 p-2" style={{ color: "var(--muted)" }}>
+                        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                      </button>
+                    </div>
+                    <p className="mt-2 text-xs" style={{ color: "var(--muted)" }}>New here? Same button creates your account.</p>
+                  </>
+                )}
+                {isMobileId && otpSent && (
+                  <>
+                    <label className="label-caps mt-4 block" style={{ color: "var(--muted)" }}>Enter 6-digit OTP</label>
+                    <div className="mt-2 flex gap-2">
+                      {otp.map((d, i) => (
+                        <input key={i} id={`zyro-otp-${i}`} value={d} inputMode="numeric" maxLength={1} autoComplete={i === 0 ? "one-time-code" : "off"}
+                          onChange={(e) => { const v = e.target.value.replace(/\D/g, "").slice(-1); const next = [...otp]; next[i] = v; setOtp(next); if (v && i < 5) document.getElementById(`zyro-otp-${i + 1}`)?.focus(); }}
+                          onKeyDown={(e) => { if (e.key === "Backspace" && !otp[i] && i > 0) document.getElementById(`zyro-otp-${i - 1}`)?.focus(); if (e.key === "Enter") continueWithDetails(); }}
+                          className="cut-sm h-14 w-full text-center text-xl font-black outline-none"
+                          style={{ background: "var(--surface-2)", color: "var(--ink)", border: "1px solid var(--line-strong)" }} />
+                      ))}
+                    </div>
+                  </>
+                )}
+                {authNote && <p className="mt-3 text-sm font-semibold" style={{ color: "var(--muted)" }}>{authNote}</p>}
 
                 {welcomeError && (
                   <p
@@ -1437,7 +1484,7 @@ export default function App() {
                   className="cut-btn press mt-5 flex w-full items-center justify-center gap-2 py-4 text-base font-black tracking-wide"
                   style={{ background: "var(--primary-bg)", color: "var(--primary-ink)", border: "1px solid var(--accent-line)", boxShadow: "0 16px 30px -14px rgba(17,17,17,.45)" }}
                 >
-                  Continue <ArrowRight size={17} />
+                  {authBusy ? "Please wait..." : isMobileId && !otpSent ? "Send OTP" : isMobileId ? "Verify OTP" : "Continue"} <ArrowRight size={17} />
                 </button>
                 <button
                   type="button"
@@ -1447,9 +1494,20 @@ export default function App() {
                 >
                   Continue as Guest
                 </button>
+                <div className="my-4 flex items-center gap-3"><span className="h-px flex-1" style={{ background: "var(--line-strong)" }} /><span className="text-xs font-bold" style={{ color: "var(--muted)" }}>OR</span><span className="h-px flex-1" style={{ background: "var(--line-strong)" }} /></div>
+                <button type="button" onClick={() => { window.location.href = "http://localhost:4000/api/auth/google"; }}
+                  className="cut-btn press flex w-full items-center justify-center gap-2 py-3.5 text-[15px] font-bold"
+                  style={{ background: "var(--chip-bg)", color: "var(--ink)", border: "1px solid var(--line-strong)" }}>
+                  <Chrome size={18} /> Continue with Gmail
+                </button>
+                <button type="button" onClick={() => setWelcomeError("Apple sign-in needs an Apple Developer account. Use Gmail, email or mobile for now.")}
+                  className="cut-btn press mt-2.5 flex w-full items-center justify-center gap-2 py-3.5 text-[15px] font-bold"
+                  style={{ background: "var(--chip-bg)", color: "var(--ink)", border: "1px solid var(--line-strong)" }}>
+                  <Apple size={18} /> Continue with Apple
+                </button>
 
                 <p className="mt-4 text-center text-xs leading-relaxed" style={{ color: "var(--muted)" }}>
-                  Demo login only — no password, no real account.
+                  Real account saved in the Zyro database server.
                   <span className="mt-1 block">
                     Official contact{" "}
                     <a
