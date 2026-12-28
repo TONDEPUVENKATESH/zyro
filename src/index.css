@@ -1,0 +1,219 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- ZYRO White Editorial Luxury tokens ----------
+   Option 8 palette only — final color lock, no warm/creamy tint:
+   pure white #FFFFFF · off-white #FAFAFA · soft white panel #F5F5F4
+   charcoal black #111111 · graphite #2B2B2B · silver gray #8A8A8A
+   platinum border #E3E3E0 · light silver accent #C7C7C2
+   No cyan, violet, blue gradients, neon, gold, or cream. */
+.zyro {
+  --bg: #ffffff;
+  --bg-2: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f5f5f4;
+  --panel: linear-gradient(155deg, #ffffff, #fafafa);
+  --panel-sm: linear-gradient(155deg, #ffffff, #f5f5f4);
+  --ink: #111111;
+  --muted: #666666;
+  --line: #e3e3e0;
+  --line-strong: #111111;
+  --header: #ffffff;
+  --header-2: #fafafa;
+  --on-header: #111111;
+  --on-header-muted: #666666;
+  --accent: #111111;
+  --accent-light: #c7c7c2;
+  --accent-text: #666666;
+  --accent-line: #8a8a8a;
+  --silver: #8a8a8a;
+  --light-silver: #c7c7c2;
+  --graphite: #2b2b2b;
+  --primary-bg: #111111;
+  --primary-ink: #ffffff;
+  --alert: #111111;
+  --grid: rgba(17, 17, 17, .04);
+  --shadow: 0 24px 44px -22px rgba(17, 17, 17, .22), 0 3px 10px rgba(17, 17, 17, .06);
+  --shadow-sm: 0 10px 22px -12px rgba(17, 17, 17, .18), 0 1px 4px rgba(17, 17, 17, .05);
+  --chip-bg: #ffffff;
+  --notice-bg: #f5f5f4;
+  --notice-ink: #111111;
+  --notice-line: #8a8a8a;
+  --footer-bg: linear-gradient(150deg, #2b2b2b, #111111 60%);
+  --footer-line: #c7c7c2;
+  --on-footer: #ffffff;
+  --on-footer-muted: #bdbdb8;
+  color: var(--ink);
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+  background-size: 44px 44px, 44px 44px, auto;
+  transition: background-color .16s ease, color .16s ease;
+}
+.zyro[data-theme="dark"] {
+  --bg: #101010;
+  --bg-2: #101010;
+  --surface: #1a1a1a;
+  --surface-2: #222222;
+  --panel: linear-gradient(155deg, #222222, #1a1a1a);
+  --panel-sm: linear-gradient(155deg, #222222, #1a1a1a);
+  --ink: #ffffff;
+  --muted: #bdbdb8;
+  --line: #333333;
+  --line-strong: #c7c7c2;
+  --header: #101010;
+  --header-2: #1a1a1a;
+  --on-header: #ffffff;
+  --on-header-muted: #bdbdb8;
+  --accent: #ffffff;
+  --accent-light: #c7c7c2;
+  --accent-text: #c7c7c2;
+  --accent-line: #c7c7c2;
+  --silver: #8a8a8a;
+  --light-silver: #c7c7c2;
+  --graphite: #222222;
+  --primary-bg: #ffffff;
+  --primary-ink: #111111;
+  --alert: #ffffff;
+  --grid: rgba(255, 255, 255, .04);
+  --shadow: 0 24px 44px -20px rgba(0, 0, 0, .72), 0 3px 10px rgba(0, 0, 0, .38);
+  --shadow-sm: 0 10px 22px -12px rgba(0, 0, 0, .66), 0 1px 4px rgba(0, 0, 0, .32);
+  --chip-bg: #222222;
+  --notice-bg: #222222;
+  --notice-ink: #ffffff;
+  --notice-line: #c7c7c2;
+  --footer-bg: linear-gradient(150deg, #222222, #1a1a1a 60%);
+  --footer-line: #333333;
+  --on-footer: #ffffff;
+  --on-footer-muted: #bdbdb8;
+}
+
+body { font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif; }
+.font-display { font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; letter-spacing: -0.02em; }
+.font-hud { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; }
+.label-caps { font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+
+/* chamfered knife-cut corners */
+.cut { clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px); }
+.cut-sm { clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+.cut-btn { clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px); }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  transition: color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.panel-sm {
+  background: var(--panel-sm);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition: color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+.graphite-panel {
+  background: var(--footer-bg);
+  border: 1px solid var(--footer-line);
+  color: var(--on-footer);
+  box-shadow: var(--shadow);
+}
+.grad-edge { position: relative; }
+.grad-edge::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+  background: linear-gradient(90deg, var(--ink), var(--silver) 55%, transparent);
+  pointer-events: none;
+}
+
+/* snappy interactions: transform/opacity only */
+.press { transition: transform .13s cubic-bezier(.2,.9,.3,1.4), opacity .13s ease, background-color .18s ease, color .18s ease, border-color .18s ease; }
+.press:active { transform: scale(.96); }
+.lift { transition: transform .15s ease, opacity .15s ease, color .18s ease, border-color .18s ease; }
+.lift:hover { transform: translateY(-2px); }
+.fade-swap { animation: fade-swap .16s ease both; }
+@keyframes fade-swap { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+/* agent overlays */
+@keyframes ripple-ring {
+  0% { transform: translate(-50%,-50%) scale(.35); opacity: .95; }
+  100% { transform: translate(-50%,-50%) scale(2.3); opacity: 0; }
+}
+.ripple-ring { animation: ripple-ring .7s ease-out infinite; }
+
+@keyframes pen-draw { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+.pen-stroke { stroke-dasharray: 320; animation: pen-draw .65s ease forwards; }
+
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(138, 138, 138, .55); }
+  50% { box-shadow: 0 0 0 6px rgba(138, 138, 138, 0); }
+}
+.live-dot { animation: live-pulse 1.3s ease-in-out infinite; }
+
+@keyframes caption-pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.caption-pop { animation: caption-pop .18s ease both; }
+
+@keyframes screen-in {
+  from { opacity: 0; transform: scale(.975) translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.screen-in { animation: screen-in .22s cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes caret-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+.caret-blink { animation: caret-blink .8s step-end infinite; }
+
+@keyframes flash-pop { 0% { opacity: .95; } 100% { opacity: 0; } }
+.flash-pop { animation: flash-pop .5s ease-out both; }
+
+.cursor-glide { transition: left .55s cubic-bezier(.22,1,.36,1), top .55s cubic-bezier(.22,1,.36,1); }
+
+/* mic waveform */
+@keyframes wave-bar {
+  0%, 100% { transform: scaleY(.3); }
+  50% { transform: scaleY(1); }
+}
+.wave-bar { transform-origin: center; animation: wave-bar .7s ease-in-out infinite; }
+.wave-idle { transform: scaleY(.3); }
+
+/* step progress */
+.step-fill { transition: transform .18s ease; transform-origin: left; }
+
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+}
+::selection { background: rgba(199, 199, 194, .65); }
+.zyro input::placeholder { color: var(--muted); opacity: .9; }
+
+/* premium splash — sharp scale-in, flat matte, silver line only */
+@keyframes splash-icon {
+  0% { opacity: 0; transform: scale(.68); }
+  55% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.splash-icon { animation: splash-icon .62s cubic-bezier(.16, 1.2, .3, 1) both; }
+
+@keyframes splash-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.splash-rise { animation: splash-rise .45s cubic-bezier(.22, 1, .36, 1) both; }
+
+@keyframes splash-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.splash-bar { transform-origin: left; animation: splash-bar 1.05s cubic-bezier(.65, 0, .35, 1) both; }
+
+.splash-out { opacity: 0; pointer-events: none; transition: opacity .32s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .zyro *, .zyro *::before, .zyro *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

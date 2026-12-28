@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "ZYRO",
+    "slug": "zyro",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.webp",
+    "splash": {
+      "image": "./assets/icon.webp",
+      "backgroundColor": "#111111"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.zyronix.zyro"
+    },
+    "android": {
+      "package": "com.zyronix.zyro",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.webp",
+        "backgroundColor": "#111111"
+      }
+    }
+  }
+}
