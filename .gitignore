@@ -5,3 +5,6 @@ node_modules/
 server/data.json
 mobile/node_modules/
 mobile/.expo/
+
+.env
+server/.env

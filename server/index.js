@@ -100,7 +100,7 @@ const server = http.createServer(async (req, res) => {
       const info = await (await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + tokens.access_token } })).json();
       const user = findOrCreate("email", info.email, info.name || info.email.split("@")[0]);
       save();
-      res.writeHead(302, { Location: "http://localhost:5173/?token=" + tokenFor(user) });
+      res.writeHead(302, { Location: "http://localhost:5173/?token=" + tokenFor(user) + "&name=" + encodeURIComponent(user.name || "") + "&email=" + encodeURIComponent(user.email || "") });
       return res.end();
     }
     return send(404, { error: "Not found" });

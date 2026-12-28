@@ -731,6 +731,7 @@ export default function App() {
   }
   function finishLogin(name: string, email: string, token?: string) {
     if (token) localStorage.setItem("zyro_token", token);
+    localStorage.setItem("zyro_user", JSON.stringify({ name, email }));
     setWelcomeError(null);
     setUser({ name, email, guest: false });
     setSignedIn(true);
@@ -739,6 +740,21 @@ export default function App() {
     setCaption({ text: `Welcome, ${name} \u2014 say it, Zyro does it.`, color: PEN.white, key: Date.now() });
     addLog(`Signed in as ${name}`);
   }
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const t = q.get("token");
+    if (t) {
+      finishLogin(q.get("name") || "Zyro user", q.get("email") || "", t);
+      window.history.replaceState({}, "", window.location.pathname);
+      return;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem("zyro_user") || "null");
+      if (saved && localStorage.getItem("zyro_token")) finishLogin(saved.name, saved.email);
+    } catch {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   async function continueWithDetails() {
     setWelcomeError(null); setAuthNote(null);
     if (!isEmailId && !isMobileId) { setWelcomeError("Enter a valid email or a 10-digit mobile number."); return; }
@@ -774,6 +790,7 @@ export default function App() {
   }
 
   function signOutToWelcome() {
+    localStorage.removeItem("zyro_token"); localStorage.removeItem("zyro_user");
     if (running) stopSession("Session stopped — signed out");
     setSignedIn(false);
     setWelcomeError(null);
