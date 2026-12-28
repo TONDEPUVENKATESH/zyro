@@ -1311,6 +1311,19 @@ export default function App() {
               >
                 zyronixlabs@gmail.com
               </a>
+              <span className="mt-1 block text-xs" style={{ color: SILVER }}>
+                Roots:{" "}
+                <a
+                  href="https://github.com/TONDEPUVENKATESH/zyro"
+                  target="_blank"
+                  rel="noopener"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-semibold underline underline-offset-4 [overflow-wrap:anywhere]"
+                  style={{ color: theme === "light" ? SECONDARY : ON_DARK_MUTED }}
+                >
+                  GitHub - TONDEPUVENKATESH/zyro: ZYRO by Zyronix
+                </a>
+              </span>
             </p>
           </div>
         </div>
@@ -1812,6 +1825,31 @@ export default function App() {
         </div>
         <div className="h-[2px]" style={{ background: `linear-gradient(90deg,${CHARCOAL},${SILVER},transparent)` }} aria-hidden="true" />
       </header>
+
+      {/* source strip — ZYRO's roots, visible up front */}
+      <div className="mx-auto max-w-[1400px] px-4 pt-4 sm:px-6">
+        <div className="panel cut-sm flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <span className="label-caps shrink-0" style={{ color: "var(--accent-text)" }}>ZYRO's roots</span>
+          <a
+            href="https://github.com/TONDEPUVENKATESH/zyro"
+            target="_blank"
+            rel="noopener"
+            className="lift min-w-[240px] flex-1 text-[13px] font-bold leading-snug [overflow-wrap:anywhere]"
+          >
+            GitHub - TONDEPUVENKATESH/zyro: ZYRO by Zyronix{" "}
+            <span style={{ color: "var(--accent-line)" }}>→</span>
+          </a>
+          <a
+            href="https://tondepuvenkatesh.github.io/zyro/"
+            target="_blank"
+            rel="noopener"
+            className="lift min-w-[240px] flex-1 text-[13px] font-bold leading-snug [overflow-wrap:anywhere]"
+          >
+            ZYRO Live · tondepuvenkatesh.github.io/zyro{" "}
+            <span style={{ color: "var(--accent-line)" }}>→</span>
+          </a>
+        </div>
+      </div>
 
       <main className="mx-auto grid max-w-[1400px] grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-8 pt-4 sm:px-6 lg:grid-cols-[384px_minmax(0,1fr)]">
         {/* ---------- left: setup ---------- */}
